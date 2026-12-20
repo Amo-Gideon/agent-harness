@@ -1,0 +1,2 @@
+class TransientToolError(Exception):
+    pass
