@@ -1,9 +1,13 @@
-
-from llm import chat
+from llm_retry import chat_with_retry
 import json
-
 from retry import execute_with_retry
+from errors import (
+    LLMTimeoutError,
+    LLMConnectionError,
+    LLMServerError,
+    LLMResponseError
 
+)
 from state import (
     create_agent_state,
     update_agent_state,
@@ -35,7 +39,29 @@ def main():
 
         print(f"Iteration {iteration + 1}/{MAX_ITERATIONS}")
 
-        result = chat(messages)
+        try:
+
+            result = chat_with_retry(messages)
+
+        except (
+            LLMTimeoutError,
+            LLMConnectionError,
+            LLMServerError,
+            LLMResponseError
+        ) as error:
+
+            state = record_agent_error(state,
+                {
+                    "error": str(error),
+                    "error_type": "llm_error"
+                }
+            )
+
+            state = update_agent_status(state, "failed")
+
+            print(f"LLM request failed: {error}")
+            break
+
 
         print(json.dumps(messages, indent=2))
         print(result["message"])

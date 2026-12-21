@@ -27,7 +27,7 @@ def test_retry_succeeds_after_temporary_failures(monkeypatch):
 
     def fake_execute_tool(tool_name, arguments):
         return responses.pop(0)
-    
+
     monkeypatch.setattr(retry, "execute_tool", fake_execute_tool)
 
     sleep_delays = []
@@ -63,7 +63,7 @@ def test_permanent_error_does_not_retry(monkeypatch):
 
     def fake_sleep(delay):
         sleep_delays.append(delay)
-    
+
 
     result = retry.execute_with_retry(
         "calculator",
@@ -86,14 +86,14 @@ def test_retry_exhausted(monkeypatch):
             "error": "API temporarily unavailable",
             "error_type": "transient_error"
         }
-    
+
     monkeypatch.setattr(retry, "execute_tool", fake_execute_tool)
 
     sleep_delays = []
 
     def fake_sleep(delay):
         sleep_delays.append(delay)
-    
+
     result = retry.execute_with_retry(
         "test_tool",
         {},

@@ -1,9 +1,9 @@
 import main
 from tools import calculator
 from retry import execute_with_retry as real_execute_with_retry
-
+from errors import LLMConnectionError
 def test_agent_loop_with_temporary_recovery(monkeypatch):
-    
+
 
     monkeypatch.setattr(calculator, "recovery_attempts", 0)
 
@@ -33,8 +33,8 @@ def test_agent_loop_with_temporary_recovery(monkeypatch):
 
     def fake_chat(messages, tools=None):
         return responses.pop(0)
-    
-    monkeypatch.setattr(main, "chat", fake_chat)
+
+    monkeypatch.setattr(main, "chat_with_retry", fake_chat)
 
     state = main.main()
 
@@ -86,8 +86,8 @@ def test_agent_loop_with_permanent_failure(monkeypatch):
 
     def fake_chat(messages , tools=None):
         return responses.pop(0)
-    
-    monkeypatch.setattr(main, "chat", fake_chat)
+
+    monkeypatch.setattr(main, "chat_with_retry", fake_chat)
 
     state = main.main()
 
@@ -95,3 +95,18 @@ def test_agent_loop_with_permanent_failure(monkeypatch):
     assert state["verified"] is False
     assert len(state["errors"]) == 1
     assert state["errors"][0]["error_type"] == "validation_error"
+
+
+def test_agent_loop_with_llm_failure(monkeypatch):
+
+    def fake_chat(messages):
+        raise LLMConnectionError("Could not connect to Ollama")
+
+    monkeypatch.setattr(main, "chat_with_retry", fake_chat)
+
+    state = main.main()
+
+    assert state["status"] == "failed"
+    assert len(state["errors"]) == 1
+    assert state["errors"][0]["error_type"] == "llm_error"
+    assert state["errors"][0]["error"] == "Could not connect to Ollama"

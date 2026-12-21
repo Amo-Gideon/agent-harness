@@ -111,7 +111,7 @@ def test_verify_task_without_acceptance_criteria():
     state = create_agent_state("Calculate 25 * 8")
 
     state = verify_task(state)
-    
+
     assert state["verified"] is False
 
 

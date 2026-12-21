@@ -26,7 +26,7 @@ def execute_tool(tool_name, arguments):
         "result": None,
         "error": "Tool not found",
         "error_type": "tool_not_found"
-    }   
+    }
 
     tool = tool_schemas.get(tool_name)
 
@@ -38,9 +38,10 @@ def execute_tool(tool_name, arguments):
         "error_type": "tool_not_found"
     }
 
+
     try:
         validated_arguments = tool.model_validate(arguments)
-    
+
     except ValidationError as error:
         return {
             "success": False,
@@ -50,7 +51,7 @@ def execute_tool(tool_name, arguments):
         }
 
     try:
-        
+
         result = selected_tool(**validated_arguments.model_dump())
 
         return {
@@ -68,7 +69,7 @@ def execute_tool(tool_name, arguments):
             "error": str(error),
             "error_type": "transient_error"
         }
-        
+
     except Exception as error:
         return {
             "success": False,
@@ -78,7 +79,7 @@ def execute_tool(tool_name, arguments):
         }
 
 if __name__ == "__main__":
-    
+
     print(execute_tool("calculator", {
         "a": 15,
         "b": 12,
