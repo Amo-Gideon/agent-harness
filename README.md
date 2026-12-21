@@ -1,5 +1,7 @@
 # Agent Harness
 
+[![Agent Harness Tests](https://github.com/Amo-Gideon/agent-harness/actions/workflows/tests.yml/badge.svg)](https://github.com/Amo-Gideon/agent-harness/actions/workflows/tests.yml)
+
 **A locally hosted LLM agent harness built with Python and Ollama.**
 
 Agent Harness is an experimental project focused on understanding and engineering the core infrastructure behind autonomous AI agents.
@@ -39,6 +41,7 @@ The current implementation includes:
 - **Validation:** Pydantic
 - **HTTP Client:** Requests
 - **Testing:** Pytest
+- **Continuous Integration:** GitHub Actions
 
 ## Current Capabilities
 
@@ -50,7 +53,8 @@ The current implementation includes:
 - Transient error handling and retry logic.
 - Agent state tracking.
 - Acceptance-criteria-based task verification.
-- Automated unit tests.
+- Unit and integration testing.
+- Automated CI testing on Python 3.11 and 3.12.
 
 ## Getting Started
 
@@ -83,7 +87,7 @@ Activate it on Windows:
 ### Install dependencies
 
 ```bash
-pip install requests pydantic pytest
+python -m pip install -r requirements.txt
 ```
 
 ### Set up Ollama
@@ -110,7 +114,18 @@ Run the automated test suite:
 python -m pytest -v
 ```
 
-The current development milestone includes 19 passing unit tests covering tool execution, retry behavior, and agent state management.
+The current development milestone includes **21 passing tests**, covering tool execution, retry behavior, agent state management, and agent-loop integration.
+
+### Continuous Integration
+
+GitHub Actions automatically runs the test suite when changes are pushed to the `main` branch or when pull requests target `main`.
+
+The CI workflow tests the project against:
+
+- Python 3.11
+- Python 3.12
+
+Both environments must pass for the workflow to succeed.
 
 ## Development Roadmap
 
@@ -122,7 +137,8 @@ The current development milestone includes 19 passing unit tests covering tool e
 - [x] Agent state management
 - [x] Acceptance criteria and task verification
 - [x] Initial automated unit tests
-- [ ] Agent-loop integration testing
+- [x] Agent-loop integration testing
+- [x] GitHub Actions CI
 - [ ] Improved file-access security
 - [ ] LLM timeout and failure handling
 - [ ] Logging and observability
