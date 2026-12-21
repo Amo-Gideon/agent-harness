@@ -25,10 +25,10 @@ def update_agent_status(state, status):
     if status not in VALID_STATUSES:
         raise ValueError("Invalid agent status")
 
-    if status in VALID_STATUSES:
-        if status == "completed":
-            if state["verified"] == True:
-                state["status"] = status
+    
+    if status == "completed":
+        if state["verified"]:
+            state["status"] = status
 
     else:
         state["status"] = status

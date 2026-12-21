@@ -117,6 +117,7 @@ def main():
 
     print("\nFinal agent state:")
     print(json.dumps(state, indent=2))
+    return state
 
 
 if __name__ == "__main__":
