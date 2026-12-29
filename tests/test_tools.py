@@ -20,18 +20,6 @@ def test_invalid_tool_arguments():
     assert result["success"] is False
     assert result["error_type"]  == "validation_error"
 
-
-def test_invalid_tool_arguments():
-    result= execute_tool("calculator", {
-        "a": "fifteen",
-        "b": 12,
-        "operation": "multiply"
-    })
-
-    assert result["success"] is False
-    assert result["error_type"]  == "validation_error"
-
-
 def test_successful_tool_execution():
     result = execute_tool("calculator", {
         "a": 25,

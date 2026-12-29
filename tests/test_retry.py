@@ -1,7 +1,6 @@
 import retry
 import pytest
 
-
 def test_retry_succeeds_after_temporary_failures(monkeypatch):
 
     responses = [
@@ -114,3 +113,23 @@ def test_invalid_max_attempts():
             {},
             max_attempts=0
         )
+
+def test_real_tool_failure_exhausts_retries():
+    sleep_delays = []
+
+    def fake_sleep(delay):
+        sleep_delays.append(delay)
+
+    result = retry.execute_with_retry(
+        "simulate_api_failure",
+        {},
+        max_attempts=3,
+        sleep_func=fake_sleep
+    )
+
+    assert result["success"] is False
+    assert result["error"] == "API temporarily unavailable"
+    assert result["error_type"] == "transient_error"
+    assert result["attempts"] == 3
+    assert len(result["retry_history"]) == 3
+    assert sleep_delays == [1, 2]

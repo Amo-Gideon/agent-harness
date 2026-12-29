@@ -58,6 +58,16 @@ tool_descriptions = [
             "required": ["a", "b", "operation"],
             "additionalProperties": False
         }
+    },
+    {
+        "name": "simulate_temporary_recovery",
+        "description": "Simulates an API request that temporarily fails twice before succeeding.",
+        "parameters": {
+            "type": "object",
+            "properties": {},
+            "required": [],
+            "additionalProperties": False
+        }
     }
 ]
 

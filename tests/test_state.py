@@ -1,4 +1,4 @@
-from state import create_agent_state, update_agent_state, record_agent_error, verify_task, update_agent_status
+from state import create_agent_state, update_agent_state, record_agent_error, verify_task, update_agent_status, record_tool_execution
 import pytest
 
 def test_create_agent_state():
@@ -19,7 +19,6 @@ def test_create_agent_state():
         "expected_results": [200]
     }
 
-
 def test_update_agent_state():
     state = create_agent_state("Calculate 25 * 8")
 
@@ -27,7 +26,6 @@ def test_update_agent_state():
 
     assert state["iteration"] == 1
     assert state["tool_results"] == [200]
-
 
 def test_record_agent_error():
     state = create_agent_state("Calculate 25 / 0")
@@ -42,7 +40,6 @@ def test_record_agent_error():
     assert state["iteration"] == 1
     assert state["errors"] == [error]
 
-
 def test_verify_task_success():
     state = create_agent_state(
         "Calculate 25 * 8",
@@ -53,7 +50,6 @@ def test_verify_task_success():
     state = verify_task(state)
 
     assert state["verified"] is True
-
 
 def test_verify_task_failure():
     state = create_agent_state(
@@ -66,14 +62,12 @@ def test_verify_task_failure():
 
     assert state["verified"] is False
 
-
 def test_completed_status_requires_verification():
     state = create_agent_state("Calculate 25 * 8")
 
     state = update_agent_status(state, "completed")
 
     assert state["status"] == "running"
-
 
 def test_completed_status_after_verification():
     state = create_agent_state(
@@ -87,7 +81,6 @@ def test_completed_status_after_verification():
 
     assert state["verified"] is True
     assert state["status"] == "completed"
-
 
 def test_task_with_errors_fails_verification():
     state = create_agent_state(
@@ -106,7 +99,6 @@ def test_task_with_errors_fails_verification():
 
     assert state["verified"] is False
 
-
 def test_verify_task_without_acceptance_criteria():
     state = create_agent_state("Calculate 25 * 8")
 
@@ -114,9 +106,46 @@ def test_verify_task_without_acceptance_criteria():
 
     assert state["verified"] is False
 
-
 def test_invalid_agent_status():
     state = create_agent_state("Calculate 25 * 8")
 
     with pytest.raises(ValueError):
         update_agent_status(state, "banana")
+
+def test_record_tool_execution_success():
+
+    tool_result ={
+        "success": True,
+        "attempts": 1,
+        "retry_history": []
+    }
+    state = create_agent_state("calculate 25 * 8")
+
+    state = record_tool_execution(state, "calculator", tool_result)
+
+    assert state["metrics"]["tool_calls"] == 1
+    assert state["metrics"]["successful_tool_calls"] == 1
+    assert state["metrics"]["failed_tool_calls"] == 0
+    assert state["metrics"]["retries"] == 0
+
+
+def test_record_tool_execution_failure():
+    state = create_agent_state("calculate 25 * 8")
+
+    tool_result = {
+        "success": False,
+        "attempts": 3,
+        "retry_history": [
+            {"attempt": 1, "error": "Temporary failure"},
+            {"attempt": 2, "error": "Temporary failure"}
+        ],
+        "error": "Maximum attempts reached",
+        "error_type": "transient_error"
+    }
+
+    state = record_tool_execution(state, "calculator", tool_result)
+
+    assert state["metrics"]["tool_calls"] == 1
+    assert state["metrics"]["successful_tool_calls"] == 0
+    assert state["metrics"]["failed_tool_calls"] == 1
+    assert state["metrics"]["retries"] == 2

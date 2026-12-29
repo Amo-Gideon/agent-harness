@@ -99,7 +99,7 @@ def test_agent_loop_with_permanent_failure(monkeypatch):
 
 def test_agent_loop_with_llm_failure(monkeypatch):
 
-    def fake_chat(messages):
+    def fake_chat(messages, tools=None):
         raise LLMConnectionError("Could not connect to Ollama")
 
     monkeypatch.setattr(main, "chat_with_retry", fake_chat)

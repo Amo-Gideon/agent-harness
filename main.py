@@ -1,5 +1,7 @@
-from llm_retry import chat_with_retry
+import logging
 import json
+from tool_descriptions import get_tool_definitions
+from llm_retry import chat_with_retry
 from retry import execute_with_retry
 from errors import (
     LLMTimeoutError,
@@ -13,9 +15,12 @@ from state import (
     update_agent_state,
     update_agent_status,
     record_agent_error,
-    verify_task
+    verify_task,
+    record_tool_execution
 )
-
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s | %(levelname)s | %(message)s")
 
 def main():
 
@@ -41,7 +46,7 @@ def main():
 
         try:
 
-            result = chat_with_retry(messages)
+            result = chat_with_retry(messages, tools=get_tool_definitions())
 
         except (
             LLMTimeoutError,
@@ -76,8 +81,10 @@ def main():
 
                 tool_name = tool_call["function"]["name"]
                 arguments = tool_call["function"]["arguments"]
+                logging.info("Starting tool execution: %s", tool_name)
 
                 tool_result = execute_with_retry(tool_name, arguments)
+                state = record_tool_execution(state, tool_name, tool_result)
 
                 print(f"Tool: {tool_name} | Result: {tool_result}")
 
@@ -105,6 +112,12 @@ def main():
                         f"Error: {tool_result['error']}\n"
                         f"Error type: {tool_result['error_type']}"
                     )
+                logging.info(
+                        "Tool execution completed: %s | Success: %s | Attempts: %s",
+                        tool_name,
+                        tool_result["success"],
+                        tool_result["attempts"]
+                )
 
                 messages.append({
                     "role": "tool",

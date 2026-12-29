@@ -10,7 +10,14 @@ def create_agent_state(task, acceptance_criteria=None):
         "tool_results": [],
         "messages": [],
         "errors": [],
-        "acceptance_criteria": acceptance_criteria or {}
+        "acceptance_criteria": acceptance_criteria or {},
+        "metrics":{
+            "tool_calls": 0,
+            "successful_tool_calls": 0,
+            "failed_tool_calls": 0,
+            "retries": 0
+        },
+        "tool_history": [],
     }
 
     return state
@@ -53,6 +60,27 @@ def verify_task(state):
 
     return state
 
+def record_tool_execution(state, tool_name, tool_result):
+
+    state["metrics"]["tool_calls"] += 1
+
+    if tool_result["success"]:
+        state["metrics"]["successful_tool_calls"] += 1
+
+    else:
+        state["metrics"]["failed_tool_calls"] += 1
+
+    state["metrics"]["retries"] += tool_result["attempts"] - 1
+
+    history_entry ={
+        "tool": tool_name,
+        "success": tool_result["success"],
+        "attempts": tool_result["attempts"],
+        "retries": tool_result["attempts"] - 1
+    }
+
+    state["tool_history"].append(history_entry)
+    return state
 
 if __name__ == "__main__":
     state = create_agent_state(
